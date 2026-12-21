@@ -44,6 +44,17 @@ describe ::DiscourseIndexNow do
     expect(DiscourseIndexNow::SubmissionService).to have_received(:handle_topic_changed).with(topic)
   end
 
+  it "listens for changes to what a topic shows above its posts" do
+    allow(DiscourseIndexNow::SubmissionService).to receive(:handle_topic_page_changed)
+    %i[topic_overview_published topic_overview_updated topic_overview_withdrawn].each do |event|
+      DiscourseEvent.trigger(event, { topic_id: topic.id })
+    end
+
+    expect(DiscourseIndexNow::SubmissionService).to have_received(:handle_topic_page_changed).with(
+      { topic_id: topic.id },
+    ).exactly(3).times
+  end
+
   it "listens for category visibility updates" do
     allow(DiscourseIndexNow::SubmissionService).to receive(:handle_category_updated)
     DiscourseEvent.trigger(:category_updated, category)

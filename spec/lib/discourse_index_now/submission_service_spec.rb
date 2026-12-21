@@ -245,6 +245,33 @@ describe DiscourseIndexNow::SubmissionService do
     end
   end
 
+  describe "#handle_topic_page_changed" do
+    it "submits the topic as edited" do
+      described_class.handle_topic_page_changed({ topic_id: topic.id })
+
+      log = DiscourseIndexNow::SubmissionLog.last
+      expect(log.url).to eq(topic.url)
+      expect(log.trigger_reason).to eq("edited")
+    end
+
+    it "follows the edit setting and ignores a missing topic" do
+      SiteSetting.indexnow_submit_on_edit = false
+      described_class.handle_topic_page_changed({ topic_id: topic.id })
+      SiteSetting.indexnow_submit_on_edit = true
+      described_class.handle_topic_page_changed({ topic_id: -1 })
+      described_class.handle_topic_page_changed(nil)
+
+      expect(DiscourseIndexNow::SubmissionLog.count).to eq(0)
+    end
+
+    it "does not submit a topic the public cannot see" do
+      topic.update!(category: Fabricate(:private_category, group: Fabricate(:group)))
+      described_class.handle_topic_page_changed({ topic_id: topic.id })
+
+      expect(DiscourseIndexNow::SubmissionLog.count).to eq(0)
+    end
+  end
+
   describe "#handle_post_edited" do
     it "does not interrupt editing a reply in a restricted category" do
       SiteSetting.indexnow_enabled = false

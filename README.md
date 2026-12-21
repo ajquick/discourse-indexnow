@@ -67,7 +67,7 @@ Automatically submit Discourse topic URLs to the [IndexNow](https://www.indexnow
 | `indexnow_enabled` | `false` | Master toggle for the plugin. |
 | `indexnow_api_key` | `""` | The current 32-character hex key. |
 | `indexnow_submit_on_create` | `true` | Submit when a new topic is published. |
-| `indexnow_submit_on_edit` | `true` | Resubmit when first post or topic attributes change. |
+| `indexnow_submit_on_edit` | `true` | Resubmit when first post or topic attributes change, or when a topic overview (`discourse-topic-overview`) is published, updated or withdrawn. |
 | `indexnow_submit_on_reply` | `false` | Submit the paginated URL on new reply. |
 | `indexnow_submit_on_reply_edit` | `false` | Submit the affected crawler page after an existing public reply is edited. |
 | `indexnow_log_retention_days` | `0` | Days to keep completed logs; `0` disables automatic cleanup. |

@@ -86,6 +86,17 @@ module DiscourseIndexNow
       enqueue_batch([entry].compact, topic_id: topic.id, trigger_reason: :created)
     end
 
+    # The topic's first page changed without an edit to its opening post.
+    # It counts as an edit, so it follows the edit setting and the cooldown.
+    def self.handle_topic_page_changed(payload)
+      return unless SiteSetting.indexnow_enabled? && SiteSetting.indexnow_submit_on_edit?
+      topic_id = payload.is_a?(Hash) ? payload[:topic_id] || payload["topic_id"] : nil
+      topic = Topic.find_by(id: topic_id) if topic_id
+      return if topic.nil?
+
+      enqueue_topic(topic, trigger_reason: :edited)
+    end
+
     def self.handle_topic_changed(topic)
       return unless SiteSetting.indexnow_enabled?
       return if topic.blank?

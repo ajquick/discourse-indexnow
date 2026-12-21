@@ -53,6 +53,12 @@ after_initialize do
     DiscourseIndexNow::SubmissionService.handle_post_edited(post, topic_changed)
   end
 
+  # Another plugin changed what readers see at the top of a topic, such as a
+  # summary shown above its posts. The payload carries the topic's id.
+  %i[topic_overview_published topic_overview_updated topic_overview_withdrawn].each do |event|
+    on(event) { |payload| DiscourseIndexNow::SubmissionService.handle_topic_page_changed(payload) }
+  end
+
   on(:topic_category_changed) do |topic, _old_category|
     DiscourseIndexNow::SubmissionService.handle_topic_changed(topic)
   end
